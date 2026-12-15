@@ -7,7 +7,11 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from src.integrations.llm_transcription_summary.llm import generate_voice_script
-from src.integrations.messaging.message import send_message
+from src.integrations.messaging.message import (
+    format_transcript_two_lines,
+    send_message,
+    should_send_sms_fallback,
+)
 from src.integrations.speech.tts import text_to_speech
 from src.integrations.telephony.call import call_farmer_and_play_audio
 from src.modules.broadcast_alerts.dtos import (
@@ -228,25 +232,6 @@ async def handle_broadcast_village_alert(
     return {"village_name": cleaned_village, **summary}
 
 
-def _format_transcript_two_lines(transcript: str) -> str:
-    """Format the alert transcript into two balanced lines for SMS fallback."""
-    cleaned = re.sub(r"\s+", " ", transcript).strip()
-    if not cleaned:
-        return ""
-
-    sentences = [s.strip() for s in re.split(r"(?<=[.।])\s+", cleaned) if s.strip()]
-    if len(sentences) >= 2:
-        mid = (len(sentences) + 1) // 2
-        return f"{' '.join(sentences[:mid])}\n{' '.join(sentences[mid:])}"
-
-    words = cleaned.split(" ")
-    if len(words) >= 2:
-        mid = (len(words) + 1) // 2
-        return f"{' '.join(words[:mid])}\n{' '.join(words[mid:])}"
-
-    return cleaned
-
-
 async def handle_broadcast_call_status_webhook(
     request: Request,
     db: Session,
@@ -309,13 +294,13 @@ async def handle_broadcast_call_status_webhook(
         "call_duration_sec": history.call_duration_sec,
     }
 
-    if call_status.lower() == "failed" and previous_status.lower() != "failed":
+    if should_send_sms_fallback(call_status, previous_status):
         farmer = (
             db.query(FarmerModel)
             .filter(FarmerModel.id == history.farmer_id)
             .first()
         )
-        sms_msg = _format_transcript_two_lines(history.transcript or "")
+        sms_msg = format_transcript_two_lines(history.transcript or "")
         if farmer and sms_msg:
             try:
                 message_sid = await send_message(

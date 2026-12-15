@@ -106,7 +106,7 @@ function WeatherAlerts() {
       setStatusNotice({
         type: 'success',
         title: `${alertMode === 'daily' ? 'Daily Rain' : 'Weekly Forecast'} Test Call Triggered`,
-        text: `Call SID: ${data.call_sid || 'N/A'} | Transcript: ${data.transcript || ''}`,
+        text: data.transcript || 'Weather test call triggered successfully.',
       });
     } catch (err) {
       setStatusNotice({

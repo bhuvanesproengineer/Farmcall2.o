@@ -24,6 +24,8 @@ function Farmers() {
     phoneNumber: '',
     state: '',
     language: '',
+    latitude: '',
+    longitude: '',
   });
 
   const [formErrors, setFormErrors] = useState({});
@@ -91,6 +93,8 @@ function Farmers() {
       phoneNumber: '',
       state: '',
       language: '',
+      latitude: '',
+      longitude: '',
     });
     setFormErrors({});
     setCurrentFarmer(null);
@@ -111,6 +115,14 @@ function Farmers() {
       phoneNumber: String(rawPhone).replace(/^\+91/, '').replace(/\D/g, '').slice(0, 10),
       state: farmer.state || '',
       language: farmer.language || '',
+      latitude:
+        farmer.latitude !== null && farmer.latitude !== undefined
+          ? String(farmer.latitude)
+          : '',
+      longitude:
+        farmer.longitude !== null && farmer.longitude !== undefined
+          ? String(farmer.longitude)
+          : '',
     });
     setFormErrors({});
     setModalType('edit');
@@ -227,6 +239,28 @@ function Farmers() {
       errors.language = 'Please select a Language.';
     }
 
+    const latRaw = String(formData.latitude ?? '').trim();
+    const lonRaw = String(formData.longitude ?? '').trim();
+    if (latRaw !== '' || lonRaw !== '') {
+      if (latRaw === '') {
+        errors.latitude = 'Enter latitude along with longitude.';
+      } else {
+        const latNum = Number(latRaw);
+        if (!Number.isFinite(latNum) || latNum < -90 || latNum > 90) {
+          errors.latitude = 'Latitude must be between -90 and 90.';
+        }
+      }
+
+      if (lonRaw === '') {
+        errors.longitude = 'Enter longitude along with latitude.';
+      } else {
+        const lonNum = Number(lonRaw);
+        if (!Number.isFinite(lonNum) || lonNum < -180 || lonNum > 180) {
+          errors.longitude = 'Longitude must be between -180 and 180.';
+        }
+      }
+    }
+
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -241,6 +275,9 @@ function Farmers() {
       const apiBase = getApiBase();
       const token = localStorage.getItem('farmcall_token');
 
+      const latRaw = String(formData.latitude ?? '').trim();
+      const lonRaw = String(formData.longitude ?? '').trim();
+
       const payload = {
         farmer_name: formData.farmerName.trim(),
         gender: formData.gender,
@@ -251,6 +288,9 @@ function Farmers() {
         district: formData.district.trim(),
         state: formData.state,
         pincode: String(formData.pincode).trim(),
+        ...(modalType === 'edit' && latRaw !== '' && lonRaw !== ''
+          ? { latitude: Number(latRaw), longitude: Number(lonRaw) }
+          : {}),
       };
 
       const farmerId = currentFarmer?.id ?? currentFarmer?._id;
@@ -413,6 +453,8 @@ function Farmers() {
                   <th>Pincode</th>
                   <th>Phone Number</th>
                   <th>State</th>
+                  <th>Latitude</th>
+                  <th>Longitude</th>
                   <th>Language</th>
                   <th className="actions-header">Actions</th>
                 </tr>
@@ -428,6 +470,8 @@ function Farmers() {
                     <td>{f.pincode || 'N/A'}</td>
                     <td>{f.phone_number || f.phoneNumber || 'N/A'}</td>
                     <td>{f.state || 'N/A'}</td>
+                    <td>{f.latitude !== null && f.latitude !== undefined ? f.latitude : 'Not set'}</td>
+                    <td>{f.longitude !== null && f.longitude !== undefined ? f.longitude : 'Not set'}</td>
                     <td>
                       <span className="lang-badge">{f.language || 'English'}</span>
                     </td>
@@ -602,6 +646,36 @@ function Farmers() {
                   </select>
                   {formErrors.language && <span className="error-text">{formErrors.language}</span>}
                 </div>
+
+                {modalType === 'edit' && (
+                  <>
+                    <div className={`form-field ${formErrors.latitude ? 'has-error' : ''}`}>
+                      <label>Latitude</label>
+                      <input
+                        type="number"
+                        step="any"
+                        name="latitude"
+                        placeholder="e.g. 18.7725"
+                        value={formData.latitude}
+                        onChange={handleInputChange}
+                      />
+                      {formErrors.latitude && <span className="error-text">{formErrors.latitude}</span>}
+                    </div>
+
+                    <div className={`form-field ${formErrors.longitude ? 'has-error' : ''}`}>
+                      <label>Longitude</label>
+                      <input
+                        type="number"
+                        step="any"
+                        name="longitude"
+                        placeholder="e.g. 84.4101"
+                        value={formData.longitude}
+                        onChange={handleInputChange}
+                      />
+                      {formErrors.longitude && <span className="error-text">{formErrors.longitude}</span>}
+                    </div>
+                  </>
+                )}
               </div>
 
               <div className="modal-actions">

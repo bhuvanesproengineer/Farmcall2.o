@@ -1,9 +1,46 @@
 import asyncio
+import re
 from fastapi import HTTPException
 from twilio.base.exceptions import TwilioRestException
 from twilio.rest import Client
 
 from src.utils.settings import settings
+
+SMS_FALLBACK_STATUSES = frozenset({
+    "failed",
+    "busy",
+    "no-answer",
+    "no_answer",
+    "not-answered",
+    "not_answered",
+    "not answered",
+})
+
+
+def should_send_sms_fallback(call_status: str, previous_status: str) -> bool:
+    """Return True when a call transitions into a failed, busy, or unanswered state."""
+    current = (call_status or "").strip().lower()
+    previous = (previous_status or "").strip().lower()
+    return current in SMS_FALLBACK_STATUSES and previous not in SMS_FALLBACK_STATUSES
+
+
+def format_transcript_two_lines(transcript: str) -> str:
+    """Format an alert transcript into two balanced lines for SMS fallback."""
+    cleaned = re.sub(r"\s+", " ", transcript or "").strip()
+    if not cleaned:
+        return ""
+
+    sentences = [s.strip() for s in re.split(r"(?<=[.।])\s+", cleaned) if s.strip()]
+    if len(sentences) >= 2:
+        mid = (len(sentences) + 1) // 2
+        return f"{' '.join(sentences[:mid])}\n{' '.join(sentences[mid:])}"
+
+    words = cleaned.split(" ")
+    if len(words) >= 2:
+        mid = (len(words) + 1) // 2
+        return f"{' '.join(words[:mid])}\n{' '.join(words[mid:])}"
+
+    return cleaned
 
 
 def _format_phone_number(phone_number: str) -> str:
