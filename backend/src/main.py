@@ -9,6 +9,7 @@ from src.modules.weather_alerts.router import router as weather_alerts_router
 from src.modules.broadcast_alerts.router import router as broadcast_alerts_router
 from src.modules.automate.router import router as automate_router
 from src.modules.automate.controller import shutdown_automate_tasks
+from src.modules.contact.router import router as contact_router
 
 from src.utils.db import engine,Base
 app = FastAPI(title="Farmcall AI")
@@ -63,6 +64,7 @@ app.include_router(register_farmer_router)
 app.include_router(weather_alerts_router)
 app.include_router(broadcast_alerts_router)
 app.include_router(automate_router)
+app.include_router(contact_router)
 app.router.add_event_handler("shutdown", shutdown_automate_tasks)
 
    

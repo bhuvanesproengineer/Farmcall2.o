@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getApiBase } from '../../utils/api';
+import { apiRequest } from '../../utils/api';
 import './Contact.css';
 
 function Contact() {
@@ -47,37 +47,28 @@ function Contact() {
     setContactStatus({ submitting: true, success: null, error: null });
 
     try {
-      const apiBase = getApiBase();
-      const response = await fetch(`${apiBase}/api/contact`, {
+      await apiRequest('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
+        body: {
+          name: name.trim(),
+          email: email.trim(),
+          subject: subject.trim(),
+          message: message.trim(),
         },
-        body: JSON.stringify(formData)
       });
 
-      const data = await response.json();
-
-      if (response.ok) {
-        setContactStatus({
-          submitting: false,
-          success: "✅ Message Sent Successfully! Thank you for contacting FarmCall. We've received your message and will get back to you soon.",
-          error: null
-        });
-        setFormData({ name: '', email: '', subject: '', message: '' });
-      } else {
-        setContactStatus({
-          submitting: false,
-          success: null,
-          error: data.error || "❌ Failed to send your message. Please try again later."
-        });
-      }
+      setContactStatus({
+        submitting: false,
+        success: "✅ Message Sent Successfully! Thank you for contacting FarmCall. We've received your message and will get back to you soon.",
+        error: null
+      });
+      setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (err) {
       console.error(err);
       setContactStatus({
         submitting: false,
         success: null,
-        error: "❌ Failed to send your message. Please try again later."
+        error: err.message || "❌ Failed to send your message. Please try again later."
       });
     }
   };
