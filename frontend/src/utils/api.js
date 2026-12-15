@@ -19,7 +19,7 @@ export const extractApiError = (data, fallbackMessage) => {
   return fallbackMessage;
 };
 
-export async function apiRequest(path, { method = 'GET', body } = {}) {
+export async function apiRequest(path, { method = 'GET', body, timeoutMs = 25000 } = {}) {
   const apiBase = getApiBase();
   const token = localStorage.getItem('farmcall_token');
 
@@ -28,11 +28,25 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
     ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
   };
 
-  const response = await fetch(`${apiBase}${path}`, {
-    method,
-    headers,
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
+  const controller = new AbortController();
+  const timerId = setTimeout(() => controller.abort(), timeoutMs);
+
+  let response;
+  try {
+    response = await fetch(`${apiBase}${path}`, {
+      method,
+      headers,
+      signal: controller.signal,
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('Request timed out. Please try again.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timerId);
+  }
 
   const text = await response.text();
   let parsed = null;

@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     MAIL_PORT: int = 587
     MAIL_SERVER: str = "smtp.gmail.com"
     MAIL_FROM_NAME: str = ""
+    RESEND_API_KEY: str = ""
 
     @field_validator("*", mode="before")
     @classmethod
