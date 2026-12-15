@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getApiBase } from '../../utils/api';
 import './Contact.css';
 
 function Contact() {
@@ -42,14 +43,6 @@ function Contact() {
       setContactStatus({ submitting: false, success: null, error: '⚠️ Please enter a valid email address.' });
       return;
     }
-
-    const getApiBase = () => {
-      const hostname = window.location.hostname;
-      if (hostname === 'localhost' || hostname === '127.0.0.1') {
-        return 'http://localhost:3000';
-      }
-      return 'https://farmcall-project-1.onrender.com';
-    };
 
     setContactStatus({ submitting: true, success: null, error: null });
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getApiBase } from '../utils/api';
 import './Automation.css';
 
 const getTodayIsoDate = () => {
@@ -19,17 +20,6 @@ function Automation() {
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
-
-  const getApiBase = () => {
-    if (import.meta.env.VITE_API_BASE_URL) {
-      return import.meta.env.VITE_API_BASE_URL.replace(/\/+$/, '');
-    }
-    const hostname = window.location.hostname;
-    if (hostname === 'localhost' || hostname === '127.0.0.1') {
-      return 'http://127.0.0.1:8000';
-    }
-    return 'https://farmcall-project-1.onrender.com';
-  };
 
   const extractApiError = (data, fallbackMessage) => {
     if (data && typeof data === 'object') {

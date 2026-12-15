@@ -1,17 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { getApiBase } from '../utils/api';
 
 const AuthContext = createContext(null);
-
-const getApiBase = () => {
-  if (import.meta.env.VITE_API_BASE_URL) {
-    return import.meta.env.VITE_API_BASE_URL.replace(/\/+$/, '');
-  }
-  const hostname = window.location.hostname;
-  if (hostname === 'localhost' || hostname === '127.0.0.1') {
-    return 'http://127.0.0.1:8000';
-  }
-  return 'https://farmcall-project-1.onrender.com';
-};
 
 const extractApiError = (parsedData, rawText, fallbackMessage) => {
   if (parsedData && typeof parsedData === 'object') {

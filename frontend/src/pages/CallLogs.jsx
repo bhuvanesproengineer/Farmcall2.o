@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getApiBase } from '../utils/api';
 import './CallLogs.css';
 
 function CallLogs() {
@@ -8,14 +9,6 @@ function CallLogs() {
   const [isClearing, setIsClearing] = useState(false);
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState('');
-
-  const getApiBase = () => {
-    const hostname = window.location.hostname;
-    if (hostname === 'localhost' || hostname === '127.0.0.1') {
-      return 'http://localhost:3000';
-    }
-    return 'https://farmcall-project-1.onrender.com';
-  };
 
   const formatLastUpdatedTime = () => {
     const now = new Date();

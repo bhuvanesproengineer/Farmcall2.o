@@ -232,7 +232,7 @@ npm run dev
 ```
 
 - Vite dev server: `http://localhost:5173`
-- By default, requests target `http://127.0.0.1:8000` on `localhost`/`127.0.0.1`. Set `VITE_API_BASE_URL` in `frontend/.env` to override it.
+- By default, frontend requests target the hosted backend at `https://farmcall2-o.onrender.com`. Set `VITE_API_BASE_URL` in `frontend/.env` to override it (for example, `http://127.0.0.1:8000` for local backend development).
 
 ---
 
@@ -271,7 +271,7 @@ MAIL_FROM_NAME=Farmcall
 Optional frontend environment file (`frontend/.env`):
 
 ```env
-VITE_API_BASE_URL=http://127.0.0.1:8000
+VITE_API_BASE_URL=https://farmcall2-o.onrender.com
 ```
 
 ---

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getApiBase } from '../utils/api';
 import './TestCall.css';
 
 function TestCall() {
@@ -17,14 +18,6 @@ function TestCall() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [responseMsg, setResponseMsg] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
-
-  const getApiBase = () => {
-    const hostname = window.location.hostname;
-    if (hostname === 'localhost' || hostname === '127.0.0.1') {
-      return 'http://localhost:3000';
-    }
-    return 'https://farmcall-project-1.onrender.com';
-  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
