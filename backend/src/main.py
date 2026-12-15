@@ -31,21 +31,28 @@ Base.metadata.create_all(bind=engine)
 
 
 def _ensure_call_history_columns(target_engine) -> None:
-    """Add missing nullable TEXT columns on pre-existing call history tables."""
+    """Add missing nullable columns on pre-existing call history tables."""
     inspector = inspect(target_engine)
     table_columns = {
-        "weather_call_history": ("transcript",),
-        "broadcast_call_history": ("emergency_message", "transcript"),
+        "weather_call_history": {
+            "transcript": "TEXT NULL",
+            "message_status": "VARCHAR(32) NULL DEFAULT 'not_sent'",
+        },
+        "broadcast_call_history": {
+            "emergency_message": "TEXT NULL",
+            "transcript": "TEXT NULL",
+            "message_status": "VARCHAR(32) NULL DEFAULT 'not_sent'",
+        },
     }
     for table_name, required_cols in table_columns.items():
         if not inspector.has_table(table_name):
             continue
         existing_cols = {col["name"] for col in inspector.get_columns(table_name)}
         with target_engine.begin() as conn:
-            for col_name in required_cols:
+            for col_name, col_ddl in required_cols.items():
                 if col_name not in existing_cols:
                     conn.execute(
-                        text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} TEXT NULL")
+                        text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_ddl}")
                     )
 
 

@@ -8,7 +8,11 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from src.modules.register_farmers.models import FarmerModel
-from src.modules.weather_alerts.dtos import TestAlertRequest, VillageAlertRequest
+from src.modules.weather_alerts.dtos import (
+    TestAlertRequest,
+    VillageAlertRequest,
+    WeatherCallHistoryUpdateSchema,
+)
 from src.modules.weather_alerts.models import WeatherCallHistory
 
 # Integrations
@@ -171,6 +175,7 @@ def _record_call_initiated(
         call_sid=call_sid,
         farmer_id=farmer_id,
         call_status="initiated",
+        message_status="not_sent",
         transcript=transcript,
     )
     try:
@@ -398,6 +403,7 @@ async def handle_twilio_call_status_webhook(
         "call_sid": history.call_sid,
         "farmer_id": history.farmer_id,
         "call_status": history.call_status,
+        "message_status": history.message_status or "not_sent",
         "call_duration_sec": history.call_duration_sec,
     }
 
@@ -414,22 +420,43 @@ async def handle_twilio_call_status_webhook(
                     msg=sms_msg,
                     phone_number=farmer.phone_number,
                 )
+                history.message_status = "sent"
                 response_payload["sms_fallback"] = {
                     "sent": True,
                     "message_sid": message_sid,
                 }
             except HTTPException as exc:
+                history.message_status = "failed"
                 response_payload["sms_fallback"] = {
                     "sent": False,
                     "detail": exc.detail,
                 }
         else:
+            history.message_status = "failed"
             response_payload["sms_fallback"] = {
                 "sent": False,
                 "detail": "Missing farmer or transcript for SMS fallback",
             }
+        history.updated_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(history)
+        response_payload["message_status"] = history.message_status
 
     return response_payload
+
+
+def _serialize_weather_history(history: WeatherCallHistory, farmer_name: str) -> Dict[str, Any]:
+    return {
+        "id": history.id,
+        "call_sid": history.call_sid,
+        "farmer_name": farmer_name,
+        "call_status": history.call_status,
+        "message_status": history.message_status or "not_sent",
+        "call_duration_sec": history.call_duration_sec,
+        "transcript": history.transcript,
+        "created_at": history.created_at,
+        "updated_at": history.updated_at,
+    }
 
 
 def handle_get_weather_call_history(db: Session):
@@ -440,16 +467,39 @@ def handle_get_weather_call_history(db: Session):
         .order_by(WeatherCallHistory.created_at.desc())
         .all()
     )
-    return [
-        {
-            "id": history.id,
-            "call_sid": history.call_sid,
-            "farmer_name": farmer_name,
-            "call_status": history.call_status,
-            "call_duration_sec": history.call_duration_sec,
-            "transcript": history.transcript,
-            "created_at": history.created_at,
-            "updated_at": history.updated_at,
-        }
-        for history, farmer_name in rows
-    ]
+    return [_serialize_weather_history(history, farmer_name) for history, farmer_name in rows]
+
+
+def handle_update_weather_call_history(
+    history_id: int,
+    payload: WeatherCallHistoryUpdateSchema,
+    db: Session,
+):
+    """Update fields on an existing weather_call_history entry."""
+    row = (
+        db.query(WeatherCallHistory, FarmerModel.farmer_name)
+        .join(FarmerModel, WeatherCallHistory.farmer_id == FarmerModel.id)
+        .filter(WeatherCallHistory.id == history_id)
+        .first()
+    )
+    if not row:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Weather call history record not found",
+        )
+    history, farmer_name = row
+    updates = payload.model_dump(exclude_unset=True)
+    for field, value in updates.items():
+        if value is not None:
+            setattr(history, field, value)
+    history.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(history)
+    return _serialize_weather_history(history, farmer_name)
+
+
+def handle_clear_weather_call_history(db: Session) -> Dict[str, Any]:
+    """Delete all records from weather_call_history."""
+    deleted_count = db.query(WeatherCallHistory).delete(synchronize_session=False)
+    db.commit()
+    return {"status": "CLEARED", "deleted_count": deleted_count}

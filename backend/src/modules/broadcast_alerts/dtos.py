@@ -27,9 +27,18 @@ class BroadcastCallHistoryResponseSchema(BaseModel):
     farmer_name: str
     emergency_message: Optional[str] = None
     call_status: str
+    message_status: Optional[str] = "not_sent"
     call_duration_sec: Optional[int] = None
     transcript: Optional[str] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class BroadcastCallHistoryUpdateSchema(BaseModel):
+    call_status: Optional[str] = Field(None, min_length=1, max_length=32)
+    message_status: Optional[str] = Field(None, min_length=1, max_length=32)
+    call_duration_sec: Optional[int] = Field(None, ge=0)
+    emergency_message: Optional[str] = None
+    transcript: Optional[str] = None

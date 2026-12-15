@@ -24,6 +24,13 @@
   color: #6b7280;
 }
 
+.ch-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
 .ch-refresh-btn {
   background-color: #ffffff;
   color: #166534;
@@ -42,6 +49,27 @@
 
 .ch-refresh-btn:disabled {
   opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ch-clear-btn {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1.5px solid #fecaca;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.ch-clear-btn:hover:not(:disabled) {
+  background-color: #fee2e2;
+}
+
+.ch-clear-btn:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -156,6 +184,58 @@
 .ch-status-badge.failed {
   background-color: #fef2f2;
   color: #991b1b;
+}
+
+.ch-status-badge.busy,
+.ch-status-badge.no-answer,
+.ch-status-badge.canceled {
+  background-color: #fffbeb;
+  color: #b45309;
+}
+
+.ch-msg-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  background-color: #f1f5f9;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.ch-msg-badge.sent {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.ch-msg-badge.failed {
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+.ch-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-content: flex-end;
+}
+
+.ch-edit-btn {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.ch-edit-btn:hover {
+  background-color: #dbeafe;
 }
 
 .ch-actions-col {
@@ -273,6 +353,96 @@
 .ch-modal-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 0.7rem;
+}
+
+.ch-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.ch-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 600px) {
+  .ch-edit-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ch-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ch-edit-field label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.ch-edit-field select,
+.ch-edit-field input,
+.ch-edit-field textarea {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.88rem;
+  font-family: inherit;
+  color: #1e293b;
+}
+
+.ch-edit-error {
+  color: #b91c1c;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.ch-save-btn {
+  background-color: #16a34a;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ch-save-btn:hover:not(:disabled) {
+  background-color: #15803d;
+}
+
+.ch-confirm-card {
+  max-width: 440px;
+}
+
+.ch-confirm-text {
+  font-size: 0.92rem;
+  color: #475569;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.ch-confirm-delete-btn {
+  background-color: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ch-confirm-delete-btn:hover:not(:disabled) {
+  background-color: #b91c1c;
 }
 
 .ch-modal-done-btn {

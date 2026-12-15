@@ -10,6 +10,7 @@ from src.modules.weather_alerts.dtos import (
     TestAlertRequest,
     VillageAlertRequest,
     WeatherCallHistoryResponseSchema,
+    WeatherCallHistoryUpdateSchema,
 )
 from src.modules.weather_alerts import controllers
 
@@ -87,3 +88,25 @@ def get_weather_call_history(
     current_user: UserModel = Depends(is_authenticated),
 ):
     return controllers.handle_get_weather_call_history(db)
+
+
+@router.put(
+    "/call-history/{history_id}",
+    status_code=status.HTTP_200_OK,
+    response_model=WeatherCallHistoryResponseSchema,
+)
+def update_weather_call_history(
+    history_id: int,
+    payload: WeatherCallHistoryUpdateSchema,
+    db: Session = Depends(get_db),
+    current_user: UserModel = Depends(is_authenticated),
+):
+    return controllers.handle_update_weather_call_history(history_id, payload, db)
+
+
+@router.delete("/call-history", status_code=status.HTTP_200_OK)
+def clear_weather_call_history(
+    db: Session = Depends(get_db),
+    current_user: UserModel = Depends(is_authenticated),
+):
+    return controllers.handle_clear_weather_call_history(db)

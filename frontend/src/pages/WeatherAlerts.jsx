@@ -48,6 +48,41 @@ function WeatherAlerts() {
     }
   };
 
+  const handleUpdateHistoryRecord = async (historyId, payload) => {
+    const updated = await apiRequest(`/weather-alerts/call-history/${historyId}`, {
+      method: 'PUT',
+      body: payload,
+    });
+    setHistoryRecords((prev) =>
+      prev.map((item) => (item.id === historyId ? updated : item))
+    );
+    setStatusNotice({
+      type: 'success',
+      title: 'Call History Updated',
+      text: 'Weather alert call history record updated successfully.',
+    });
+  };
+
+  const handleClearAllHistory = async () => {
+    try {
+      const res = await apiRequest('/weather-alerts/call-history', {
+        method: 'DELETE',
+      });
+      setHistoryRecords([]);
+      setStatusNotice({
+        type: 'success',
+        title: 'Call History Cleared',
+        text: `Deleted ${res.deleted_count ?? 0} weather call history record(s).`,
+      });
+    } catch (err) {
+      setStatusNotice({
+        type: 'error',
+        title: 'Failed to Clear History',
+        text: err.message || 'Unable to clear weather call history.',
+      });
+    }
+  };
+
   useEffect(() => {
     if (activeTab === 'call-history') {
       fetchCallHistory();
@@ -321,12 +356,14 @@ function WeatherAlerts() {
         {activeTab === 'call-history' && (
           <CallHistoryPanel
             title="Weather Alert Call History"
-            subtitle="Call statuses, durations, and transcripts recorded for weather alert calls."
+            subtitle="Call statuses, message delivery statuses, durations, and transcripts recorded for weather alert calls."
             records={historyRecords}
             loading={historyLoading}
             error={historyError}
             showEmergencyMessage={false}
             onRefresh={fetchCallHistory}
+            onUpdateRecord={handleUpdateHistoryRecord}
+            onClearAll={handleClearAllHistory}
           />
         )}
 

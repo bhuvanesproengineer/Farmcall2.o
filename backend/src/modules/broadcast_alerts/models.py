@@ -17,6 +17,7 @@ class BroadcastCallHistory(Base):
     )
     emergency_message = Column(Text, nullable=True)
     call_status = Column(String(32), nullable=False, default="initiated")
+    message_status = Column(String(32), nullable=True, default="not_sent")
     call_duration_sec = Column(Integer, nullable=True)
     transcript = Column(Text, nullable=True)
     created_at = Column(

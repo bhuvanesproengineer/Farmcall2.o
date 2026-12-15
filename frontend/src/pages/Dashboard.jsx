@@ -25,8 +25,9 @@ const computeCallMetrics = (records) => {
   const unanswered = total - answered;
   const failedSms = records.filter(
     (l) =>
+      (l.message_status || '').toLowerCase() === 'sent' ||
       (l.sms_status || '').toLowerCase() === 'delivered' ||
-      (l.call_status || '').toLowerCase() === 'failed'
+      ['failed', 'busy', 'no-answer'].includes((l.call_status || '').toLowerCase())
   ).length;
   const durationSum = records.reduce(
     (acc, l) => acc + parseInt(l.call_duration_sec ?? l.call_duration ?? l.duration ?? 0, 10),

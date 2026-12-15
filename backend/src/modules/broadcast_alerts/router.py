@@ -8,6 +8,7 @@ from src.modules.broadcast_alerts import controller
 from src.modules.broadcast_alerts.dtos import (
     BroadcastAllRequest,
     BroadcastCallHistoryResponseSchema,
+    BroadcastCallHistoryUpdateSchema,
     BroadcastTestRequest,
     BroadcastVillageRequest,
 )
@@ -61,3 +62,25 @@ def get_broadcast_call_history(
     current_user: UserModel = Depends(is_authenticated),
 ):
     return controller.handle_get_broadcast_call_history(db)
+
+
+@router.put(
+    "/call-history/{history_id}",
+    status_code=status.HTTP_200_OK,
+    response_model=BroadcastCallHistoryResponseSchema,
+)
+def update_broadcast_call_history(
+    history_id: int,
+    payload: BroadcastCallHistoryUpdateSchema,
+    db: Session = Depends(get_db),
+    current_user: UserModel = Depends(is_authenticated),
+):
+    return controller.handle_update_broadcast_call_history(history_id, payload, db)
+
+
+@router.delete("/call-history", status_code=status.HTTP_200_OK)
+def clear_broadcast_call_history(
+    db: Session = Depends(get_db),
+    current_user: UserModel = Depends(is_authenticated),
+):
+    return controller.handle_clear_broadcast_call_history(db)

@@ -54,6 +54,41 @@ function Broadcast() {
     }
   };
 
+  const handleUpdateHistoryRecord = async (historyId, payload) => {
+    const updated = await apiRequest(`/broadcast-alerts/call-history/${historyId}`, {
+      method: 'PUT',
+      body: payload,
+    });
+    setHistoryRecords((prev) =>
+      prev.map((item) => (item.id === historyId ? updated : item))
+    );
+    setStatus({
+      type: 'success',
+      title: 'Broadcast History Updated',
+      text: 'Broadcast call history record updated successfully.',
+    });
+  };
+
+  const handleClearAllHistory = async () => {
+    try {
+      const res = await apiRequest('/broadcast-alerts/call-history', {
+        method: 'DELETE',
+      });
+      setHistoryRecords([]);
+      setStatus({
+        type: 'success',
+        title: 'Broadcast History Cleared',
+        text: `Deleted ${res.deleted_count ?? 0} broadcast call history record(s).`,
+      });
+    } catch (err) {
+      setStatus({
+        type: 'error',
+        title: 'Failed to Clear History',
+        text: err.message || 'Unable to clear broadcast call history.',
+      });
+    }
+  };
+
   useEffect(() => {
     if (activeTab === 'call-history') {
       fetchCallHistory();
@@ -371,12 +406,14 @@ function Broadcast() {
         {activeTab === 'call-history' && (
           <CallHistoryPanel
             title="Broadcast Call History"
-            subtitle="Call statuses, durations, emergency messages, and transcripts recorded for broadcast calls."
+            subtitle="Call statuses, message delivery statuses, durations, emergency messages, and transcripts recorded for broadcast calls."
             records={historyRecords}
             loading={historyLoading}
             error={historyError}
             showEmergencyMessage
             onRefresh={fetchCallHistory}
+            onUpdateRecord={handleUpdateHistoryRecord}
+            onClearAll={handleClearAllHistory}
           />
         )}
 
