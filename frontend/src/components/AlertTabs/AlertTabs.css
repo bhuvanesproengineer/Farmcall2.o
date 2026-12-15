@@ -1,0 +1,49 @@
+.alert-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  background-color: #f1f5f9;
+  padding: 0.4rem;
+  border-radius: 10px;
+  margin-bottom: 1.75rem;
+}
+
+.alert-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.7rem 0.9rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #475569;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.alert-tab-btn:hover:not(.active) {
+  color: #123b66;
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+.alert-tab-btn.active {
+  background-color: #ffffff;
+  color: #166534;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+@media (max-width: 720px) {
+  .alert-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .alert-tabs {
+    grid-template-columns: 1fr;
+  }
+}
